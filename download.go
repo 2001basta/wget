@@ -11,6 +11,7 @@ func DownloadFiles(args *FlagsComponents) error {
 	if err := args.Validate(); err != nil {
 		return err
 	} 
+
 	// Setup logging for background mode
 	var logger *log.Logger
 	var logFile *os.File
@@ -25,17 +26,13 @@ func DownloadFiles(args *FlagsComponents) error {
 
 		logger = log.New(logFile, "", 0)
 		fmt.Printf(`Output will be written to '%s'.`,logFile.Name())
-
-		// Log start time
 		logger.Printf("start at %s", time.Now().Format("2006-01-02 15:04:05"))
 	}
 
-	// Choose execution path based on flags
 	if args.InputFile != "" {
 		// Batch download from file
 		// return args.executeBatchDownload(logger)
 	} else if args.isMirror {
-		fmt.Println("++++++++++++++++++++++++++++++",args)
 		for _, link := range args.Links {
 
 			args.NewMirrorConfig(link)
@@ -43,7 +40,7 @@ func DownloadFiles(args *FlagsComponents) error {
 			if !args.Background {
 				logStart(link)
 			}
-			if err := args.ParseAndDownload(link); err != nil {
+			if err := args.crawl(link,0); err != nil {
 				logError(err.Error())
 				os.Exit(1)
 			}
@@ -51,13 +48,9 @@ func DownloadFiles(args *FlagsComponents) error {
 				logFinish(link)
 			}
 		}
-		// return nil
 	} else {
 		// Single file download
 		return DownloadOneSource(args, logger)
 	}
-	// if args.Background {
-	// 	fmt.Printf("Output will be written to '%s'.\n", logFile.Name())
-	// }
 	return nil
 }
