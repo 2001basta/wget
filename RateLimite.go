@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func copyWithRateLimit(src io.Reader, out io.Writer, rateLimit int64, total int64, filename string, Link string) (int64, error) {
+func copyWithRateLimit(src io.Reader, out io.Writer, rateLimit int64, total int64, filename string) (int64, error) {
 	var written int64
 
 	bufferSize := 32 * 1024 // Default 32KB

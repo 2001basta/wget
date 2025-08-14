@@ -17,7 +17,6 @@ func HandleBackgroundDownload(Link string) error {
 	cmd := exec.Command(exe, Link)
 	logFile, err := Create_Output_file(false, "wget-log")
 	if err != nil {
-		// fmt.Fprintln(os.Stderr, "Failed to create wget-log:", err)
 		return fmt.Errorf("%s", err)
 	}
 	cmd.Stdout = logFile
@@ -25,7 +24,6 @@ func HandleBackgroundDownload(Link string) error {
 
 	err = cmd.Start()
 	if err != nil {
-		// fmt.Fprintln(os.Stderr, "Failed to run in background:", err)
 		return fmt.Errorf("%s", err)
 
 	}

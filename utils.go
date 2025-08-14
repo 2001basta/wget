@@ -41,7 +41,6 @@ func CatchOutputFile(args []string, comp *FlagsComponents, flags []string) (bool
 }
 
 func CatchInput(args []string, comp *FlagsComponents, flags []string) (bool, error) {
-	// fmt.Println(args)
 	if strings.Contains(args[0], "=") {
 		sli := strings.Split(args[0], "=")
 		if !CheckValidFlag(sli[0], flags) {
@@ -78,7 +77,6 @@ func CatchPath(args []string, comp *FlagsComponents, flags []string) (bool, erro
 		return false, nil
 
 	} else {
-		// fmt.Println("haaaaaaaani")
 		if !CheckValidFlag(args[0], flags) {
 			return false, errors.New("invalid flag -P")
 		}
@@ -91,13 +89,11 @@ func CatchPath(args []string, comp *FlagsComponents, flags []string) (bool, erro
 }
 
 func CatchRate(args []string, comp *FlagsComponents, flags []string) (bool, error) {
-	// fmt.Println(args)
 	if strings.Contains(args[0], "=") {
 		sli := strings.Split(args[0], "=")
 		if !CheckValidFlag(sli[0], flags) {
 			return false, errors.New("invalid flag --rate-limit")
 		}
-		// fmt.Println(sli)
 		if len(sli) != 2 || sli[1] == "" {
 			return false, errors.New("missing the rate while presence of the --rate-limit flag")
 		}
@@ -146,14 +142,13 @@ func CatchTheRejectedSuffix(args []string, comp *FlagsComponents, flags []string
 		checker = true
 	}
 
-	// Split and normalize: remove quotes, spaces, and leading '*' from each suffix
 	rawList := strings.Split(rejectEx, ",")
 	normalized := make([]string, 0, len(rawList))
 	for _, r := range rawList {
 		r = strings.TrimSpace(r)
-		r = strings.Trim(r, `"'`)      // remove quotes if any
-		r = strings.TrimPrefix(r, "*") // remove leading '*'
-		r = strings.ToLower(r)         // normalize case
+		r = strings.Trim(r, `"'`)      
+		r = strings.TrimPrefix(r, "*") 
+		r = strings.ToLower(r)         
 		normalized = append(normalized, r)
 	}
 	comp.Reject = normalized
@@ -194,7 +189,7 @@ func CatchTheRExcludedFolders(args []string, comp *FlagsComponents, flags []stri
 	normalized := make([]string, 0, len(rawList))
 	for _, r := range rawList {
 		r = strings.TrimSpace(r)
-		r = strings.Trim(r, `"'`) // remove quotes if any
+		r = strings.Trim(r, `"'`) 
 		if !strings.HasPrefix(r, "/") {
 			r = "/" + r
 		}

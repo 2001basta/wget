@@ -14,7 +14,6 @@ import (
 func HandleMultipleDownloads(filePath string) error{
 	file, err := os.Open(filePath)
 	if err != nil {
-		// fmt.Fprintln(os.Stderr, "Failed to open URL list:", err)
 		return fmt.Errorf("%s",err)
 	}
 	defer file.Close()
@@ -47,7 +46,6 @@ func HandleMultipleDownloads(filePath string) error{
 			defer wg.Done()
 			err := DownloadFile(l, "")
 			if err != nil {
-				// fmt.Fprintf(os.Stderr, "Error downloading %s: %v\n", l, err)
 				return fmt.Errorf("%s",err)
 			}
 			parts := strings.Split(l, "/")

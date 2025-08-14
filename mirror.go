@@ -51,7 +51,6 @@ func (m *FlagsComponents) NewMirrorConfig(rootURL string) error {
 		return err
 	}
 
-	// Create transport with idle connections
 	transport := &http.Transport{
 		MaxIdleConns:       10,
 		IdleConnTimeout:    30 * time.Second,
@@ -87,7 +86,6 @@ func (m *FlagsComponents) crawl(absURL string, depth int) error {
 	}
 
 	if m.OnlySameHost && u.Host != m.routHost {
-		// Skip external host
 		return nil
 	}
 
@@ -157,7 +155,7 @@ func (m *FlagsComponents) crawl(absURL string, depth int) error {
 	}
 
 	body, err := io.ReadAll(progressReader)
-	fmt.Println() // newline after progress bar
+	fmt.Println()
 	if err != nil {
 		logError(fmt.Sprintf("Failed to read body from %s: %v", absURL, err))
 		return err
@@ -380,7 +378,6 @@ func makeAbsoluteURL(linkURL string, base_url *url.URL) string {
 	return absolute.String()
 }
 
-// -------------------- wget-style logging functions --------------------
 
 var (
 	Stdout io.Writer = os.Stdout

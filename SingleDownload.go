@@ -131,7 +131,7 @@ func Download(Link string, c *FlagsComponents, filename string, Overide bool) er
 	}
 	var downloaded int64
 	if rate > 0 {
-		downloaded, err = copyWithRateLimit(response.Body, OutputFile, rate, fileSize, filename, Link)
+		downloaded, err = copyWithRateLimit(response.Body, OutputFile, rate, fileSize, filename)
 	} else {
 		downloaded, err = copyWithProgress(response.Body, OutputFile, fileSize, filepath.Base(filename), Link)
 	}
