@@ -3,7 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
-	"log"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -41,6 +41,7 @@ func CatchOutputFile(args []string, comp *FlagsComponents, flags []string) (bool
 }
 
 func CatchInput(args []string, comp *FlagsComponents, flags []string) (bool, error) {
+	// fmt.Println(args)
 	if strings.Contains(args[0], "=") {
 		sli := strings.Split(args[0], "=")
 		if !CheckValidFlag(sli[0], flags) {
@@ -117,49 +118,48 @@ func CatchRate(args []string, comp *FlagsComponents, flags []string) (bool, erro
 }
 
 func CatchTheRejectedSuffix(args []string, comp *FlagsComponents, flags []string) (bool, error) {
-    if !comp.isMirror {
-        return false, errors.New("flag --mirror is missing")
-    }
-    var rejectEx string
-    var checker bool
+	if !comp.isMirror {
+		return false, errors.New("flag --mirror is missing")
+	}
+	var rejectEx string
+	var checker bool
 
-    if strings.Contains(args[0], "=") {
-        sli := strings.Split(args[0], "=")
-        if !CheckValidFlag(sli[0], flags) {
-            return false, errors.New("invalid flag -R || --reject")
-        }
-        if len(sli) != 2 || sli[1] == "" {
-            return false, errors.New("missing rejected extensions while presence of the -R || --reject flag")
-        }
-        rejectEx = sli[1]
-        checker = false
+	if strings.Contains(args[0], "=") {
+		sli := strings.Split(args[0], "=")
+		if !CheckValidFlag(sli[0], flags) {
+			return false, errors.New("invalid flag -R || --reject")
+		}
+		if len(sli) != 2 || sli[1] == "" {
+			return false, errors.New("missing rejected extensions while presence of the -R || --reject flag")
+		}
+		rejectEx = sli[1]
+		checker = false
 
-    } else {
-        if !CheckValidFlag(args[0], flags) {
-            return false, errors.New("invalid flag -R || --reject")
-        }
-        if args[1] == "" || strings.HasPrefix(args[1], "http") {
-            return false, errors.New("missing rejected extensions while presence of the -R || --reject flag")
-        }
-        rejectEx = args[1]
-        checker = true
-    }
+	} else {
+		if !CheckValidFlag(args[0], flags) {
+			return false, errors.New("invalid flag -R || --reject")
+		}
+		if args[1] == "" || strings.HasPrefix(args[1], "http") {
+			return false, errors.New("missing rejected extensions while presence of the -R || --reject flag")
+		}
+		rejectEx = args[1]
+		checker = true
+	}
 
-    // Split and normalize: remove quotes, spaces, and leading '*' from each suffix
-    rawList := strings.Split(rejectEx, ",")
-    normalized := make([]string, 0, len(rawList))
-    for _, r := range rawList {
-        r = strings.TrimSpace(r)
-        r = strings.Trim(r, `"'`)           // remove quotes if any
-        r = strings.TrimPrefix(r, "*")      // remove leading '*'
-        r = strings.ToLower(r)              // normalize case
-        normalized = append(normalized, r)
-    }
-    comp.Reject = normalized
+	// Split and normalize: remove quotes, spaces, and leading '*' from each suffix
+	rawList := strings.Split(rejectEx, ",")
+	normalized := make([]string, 0, len(rawList))
+	for _, r := range rawList {
+		r = strings.TrimSpace(r)
+		r = strings.Trim(r, `"'`)      // remove quotes if any
+		r = strings.TrimPrefix(r, "*") // remove leading '*'
+		r = strings.ToLower(r)         // normalize case
+		normalized = append(normalized, r)
+	}
+	comp.Reject = normalized
 
-    return checker, nil
+	return checker, nil
 }
-
 
 func CatchTheRExcludedFolders(args []string, comp *FlagsComponents, flags []string) (bool, error) {
 	if !comp.isMirror {
@@ -208,7 +208,6 @@ func CatchTheRExcludedFolders(args []string, comp *FlagsComponents, flags []stri
 	return checker, nil
 }
 
-
 func (c *FlagsComponents) Validate() error {
 	// Check for conflicting flags
 	if c.InputFile != "" && len(c.Links) != 0 {
@@ -236,12 +235,8 @@ func (c *FlagsComponents) Validate() error {
 	return nil
 }
 
-func logOrPrint(logger *log.Logger, background bool, message string) {
-	if background {
-		logger.Printf("%s", message)
-	} else {
-		fmt.Printf("%s", message)
-	}
+func logOrPrint(message string) {
+	fmt.Printf("%s", message)
 }
 
 func parseRateLimit(rateLimitStr string) (int64, error) {
@@ -249,13 +244,10 @@ func parseRateLimit(rateLimitStr string) (int64, error) {
 		return 0, nil
 	}
 
-	// Remove whitespace and convert to lowercase
 	rateLimitStr = strings.ToLower(strings.TrimSpace(rateLimitStr))
 
-	// Default multiplier (bytes)
 	var multiplier int64 = 1
 
-	// Check for suffix and remove it
 	if strings.HasSuffix(rateLimitStr, "k") {
 		multiplier = 1024
 		rateLimitStr = rateLimitStr[:len(rateLimitStr)-1]
@@ -274,14 +266,6 @@ func parseRateLimit(rateLimitStr string) (int64, error) {
 }
 
 func formatSpeed(speedMBps float64) string {
-	// // Cap extremely high speeds to avoid scientific notation
-	// if speedMBps > 999.99 {
-	// 	speedMBps = 999.99
-	// }
-	// if speedMBps < 0.001 {
-	// 	speedMBps = 0.001
-	// }
-
 	// Fixed logic: show KB/s when speed is LESS than 1 MB/s
 	if speedMBps < 1 {
 		// return fmt.Sprintf("%.0f KB/s", speedMBps*1024)
@@ -344,15 +328,16 @@ func formatETA(d time.Duration) string {
 		return "0s"
 	}
 
-	hours := int(d.Hours())
-	minutes := int(d.Minutes()) % 60
-	seconds := int(d.Seconds()) % 60
+	totalSeconds := d.Seconds()
+	hours := totalSeconds / 3600
+	minutes := math.Mod(totalSeconds, 3600) / 60
+	seconds := math.Mod(totalSeconds, 3600)
 
-	if hours > 0 {
-		return fmt.Sprintf("%dh%02dm", hours, minutes)
-	} else if minutes > 0 {
-		return fmt.Sprintf("%dm%02ds", minutes, seconds)
+	if hours >= 1 {
+		return fmt.Sprintf("%.0fh%.0fm", hours, minutes)
+	} else if minutes >= 1 {
+		return fmt.Sprintf("%.0fm%.0fs", minutes, seconds)
 	} else {
-		return fmt.Sprintf("%ds", seconds)
+		return fmt.Sprintf("%.1fs", seconds)
 	}
 }

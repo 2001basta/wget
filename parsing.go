@@ -7,7 +7,7 @@ import (
 )
 
 func parsing(args []string, components *FlagsComponents) error {
-	flags := []string{"-O", "-B", "-P", "--limit-rate", "--mirror", "-R", "--reject", "-X", "--exclude", "--convert-links", "-i"}
+	flags := []string{"-O", "-B", "-P", "--rate-limit", "--mirror", "-R", "--reject", "-X", "--exclude", "--convert-links", "-i"}
 
 	i := 0
 	for i < len(args) {
@@ -29,8 +29,8 @@ func parsing(args []string, components *FlagsComponents) error {
 				i += 2
 				continue
 			}
-		} else if strings.HasPrefix(args[i], "-i") && i <= len(args)-2 {
-			checker, err := CatchInput(args[i:i+2], components, flags)
+		} else if strings.HasPrefix(args[i], "-i") {
+			checker, err := CatchInput(args[i:], components, flags)
 			if err != nil {
 				return err
 			}
@@ -38,7 +38,7 @@ func parsing(args []string, components *FlagsComponents) error {
 				i += 2
 				continue
 			}
-		} else if strings.HasPrefix(args[i], "--limit-rate") && i <= len(args)-2 {
+		} else if strings.HasPrefix(args[i], "--rate-limit") && i <= len(args)-2 {
 			checker, err := CatchRate(args[i:i+2], components, flags)
 			if err != nil {
 				return err
@@ -84,18 +84,14 @@ func parsing(args []string, components *FlagsComponents) error {
 			if !CheckValidFlag(args[i], flags) {
 				return fmt.Errorf("invalid flag %s", args[i])
 			}
-		}else {
+		} else {
 			if strings.HasPrefix(args[i], "http") {
 				components.Links = append(components.Links, args[i])
-			}else {
-				components.Links = append(components.Links, fmt.Sprintf("http://%s/",args[i]))
+			} else {
+				components.Links = append(components.Links, fmt.Sprintf("https://%s", args[i]))
 			}
 		}
 		i += 1
 	}
-	// if len(components.Links) == 0 {
-	// 	return errors.New("you don't provide the program with link to download from it")
-	// }
-	// fmt.Println(*components)
 	return nil
 }
